@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith[Study Dashboard]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Zenith</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> <span>대시보드</span></li>
+                <li data-target="schedule"><i class="fa-solid fa-calendar-check"></i> <span>일정 및 할일</span></li>
+                <li data-target="timer"><i class="fa-solid fa-stopwatch"></i> <span>집중 타이머</span></li>
+                <li data-target="expenses"><i class="fa-solid fa-wallet"></i> <span>지출 달력</span></li>
+                <li data-target="notes"><i class="fa-solid fa-book-open"></i> <span>AI 노트</span></li>
+                <li data-target="flashcards"><i class="fa-solid fa-layer-group"></i> <span>단어장/스니펫</span></li>
+                <li data-target="milestones"><i class="fa-solid fa-route"></i> <span>목표 관리</span></li>
+                <li data-target="translator"><i class="fa-solid fa-language"></i> <span>AI 번역기</span></li>
+                <li data-target="imagestudio"><i class="fa-solid fa-image"></i> <span>이미지 스튜디오</span></li>
+                <li data-target="tools"><i class="fa-solid fa-toolbox"></i> <span>미니 도구</span></li>
+                <li data-target="community"><i class="fa-solid fa-users"></i> <span>커뮤니티</span></li>
+                <li data-target="updates"><i class="fa-solid fa-sparkles"></i> <span>공지 및 피드백</span></li>
+            </ul>
+            <div class="sidebar-spacer"></div>
+            
+            <div class="quote-widget glass-panel">
+                <div class="quote-header">
+                    <i class="fa-solid fa-quote-left"></i>
+                    <div>
+                        <button id="copyQuoteBtn"><i class="fa-regular fa-copy"></i></button>
+                        <button id="refreshQuoteBtn"><i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                </div>
+                <p id="quoteText">Loading...</p>
+                <span id="quoteAuthor"></span>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- 1. Dashboard -->
+            <section id="dashboard" class="page-section active">
+                <header class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h1>대시보드</h1>
+                        <p>오늘의 학습 및 활동 요약</p>
+                    </div>
+                    <button id="editDashboardBtn" class="primary-btn"><i class="fa-solid fa-pen"></i> 대시보드 편집</button>
+                </header>
+                <div class="dashboard-grid" id="dashboardGrid">
+                    <!-- Widgets will be injected by JS based on layout state -->
+                </div>
+                <!-- Available Widgets Modal for Edit Mode -->
+                <div id="addWidgetsPanel" class="glass-panel" style="display:none; margin-top: 24px; padding: 16px;">
+                    <h3>추가 가능한 위젯</h3>
+                    <div id="availableWidgetsList" style="display:flex; gap:12px; margin-top: 12px; flex-wrap:wrap;"></div>
+                </div>
+            </section>
+
+            <!-- 2. Schedule & Todo -->
+            <section id="schedule" class="page-section">
+                <header class="section-header">
+                    <h1>일정 및 할일</h1>
+                    <p>루틴과 할일을 스마트하게 관리하세요</p>
+                </header>
+                
+                <div class="schedule-layout">
+                    <!-- Routines -->
+                    <div class="routines-container glass-panel">
+                        <h3><i class="fa-solid fa-repeat"></i> 데일리 루틴</h3>
+                        <div style="display:flex; gap:8px; margin-top: 12px; margin-bottom:12px;">
+                            <input type="text" id="routineInput" placeholder="예: 아침 7시 기상">
+                            <button id="addRoutineBtn">추가</button>
+                        </div>
+                        <ul id="routineList" class="routine-list"></ul>
+                    </div>
+
+                    <!-- Todos -->
+                    <div class="todo-container glass-panel" style="flex:2;">
+                        <h3><i class="fa-solid fa-list-check"></i> 할 일 관리</h3>
+                        <div class="todo-input-group" style="margin-top: 12px;">
+                            <div class="todo-input-wrapper" style="flex:1; display:flex; flex-direction:column;">
+                                <input type="text" id="todoTitle" placeholder="할 일 입력 (실시간 반응)">
+                                <span id="todoFeedback" style="font-size: 11px; color: var(--accent); height: 16px; margin-top: 4px;"></span>
+                            </div>
+                            <input type="date" id="todoDate">
+                            <select id="todoImportance">
+                                <option value="1">높음 (High)</option>
+                                <option value="2" selected>보통 (Medium)</option>
+                                <option value="3">낮음 (Low)</option>
+                            </select>
+                            <button id="addTodoBtn" class="primary-btn">추가</button>
+                        </div>
+                        <div class="todo-sort-controls">
+                            <button data-sort="deadline" class="active">마감일순</button>
+                            <button data-sort="importance">중요도순</button>
+                        </div>
+                        <ul id="todoList" class="todo-list"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Timer -->
+            <section id="timer" class="page-section">
+                <header class="section-header">
+                    <h1>집중 타이머</h1>
+                    <p>원하는 시간만큼 몰입하세요 (다른 탭으로 이동 시 자동 일시정지)</p>
+                </header>
+                <div class="timer-container glass-panel">
+                    <div class="timer-display" id="timeDisplay">25:00</div>
+                    <div class="timer-controls">
+                        <button id="startTimerBtn" class="primary-btn"><i class="fa-solid fa-play"></i> 시작</button>
+                        <button id="pauseTimerBtn"><i class="fa-solid fa-pause"></i> 일시정지</button>
+                        <button id="resetTimerBtn"><i class="fa-solid fa-rotate-right"></i> 초기화</button>
+                    </div>
+                    <div class="timer-settings">
+                        <label>시간 설정 (분):</label>
+                        <input type="number" id="customTimeInput" value="25" min="1" max="720">
+                        <button id="setCustomTimeBtn">적용</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 4. Expenses (NEW) -->
+            <section id="expenses" class="page-section">
+                <header class="section-header">
+                    <h1>지출 달력</h1>
+                    <p>언제 어디서 얼마를 썼는지 체계적으로 관리하세요</p>
+                </header>
+                <div class="expense-layout">
+                    <div class="expense-add glass-panel">
+                        <h3><i class="fa-solid fa-plus"></i> 지출 추가</h3>
+                        <div class="expense-form" style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+                            <input type="date" id="expInputDate">
+                            <select id="expInputCategory">
+                                <option value="식비">식비</option>
+                                <option value="교통비">교통비</option>
+                                <option value="쇼핑">쇼핑</option>
+                                <option value="학원/교육">학원/교육</option>
+                                <option value="기타">기타</option>
+                            </select>
+                            <input type="text" id="expInputDesc" placeholder="지출 내용 (예: 아들 용돈)">
+                            <input type="number" id="expInputAmount" placeholder="금액 (원)">
+                            <button id="addDetailedExpenseBtn" class="primary-btn">등록</button>
+                        </div>
+                    </div>
+                    <div class="expense-cal-wrapper glass-panel">
+                        <div class="calendar-header">
+                            <button id="expPrevMonth"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="expCurrentMonthLabel">2026년 5월</span>
+                            <button id="expNextMonth"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="cal-day-header">일</div><div class="cal-day-header">월</div><div class="cal-day-header">화</div>
+                            <div class="cal-day-header">수</div><div class="cal-day-header">목</div><div class="cal-day-header">금</div><div class="cal-day-header">토</div>
+                            <div id="expenseCalendarDays" class="cal-days exp-cal"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. AI Notes -->
+            <section id="notes" class="page-section">
+                <header class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h1>Real AI 스마트 노트</h1>
+                        <p>진짜 인공지능이 3줄 요약과 퀴즈를 생성합니다.</p>
+                    </div>
+                    <div class="ai-key-input" style="display:flex; align-items:center; gap:8px;">
+                        <input type="password" class="gemini-key-input" placeholder="Gemini API Key (선택)" style="width: 250px;">
+                        <button class="primary-btn save-api-key-btn">키 저장</button>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--text-muted); font-size:13px; text-decoration:none; margin-left:8px; transition:color 0.2s;" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'"><i class="fa-solid fa-key"></i> 키 발급 안내</a>
+                    </div>
+                </header>
+                <div class="notes-layout">
+                    <div class="note-editor glass-panel">
+                        <input type="text" id="noteTitle" placeholder="노트 제목">
+                        <textarea id="noteContent" placeholder="여기에 공부한 내용을 작성하세요... API 키를 등록하면 진짜 AI가 요약해 줍니다!"></textarea>
+                        <button id="saveNoteBtn" class="primary-btn"><i class="fa-solid fa-microchip"></i> 저장 및 AI 분석 실행</button>
+                    </div>
+                    <div class="note-sidebar" style="max-height: 70vh; overflow-y:auto;">
+                        <div class="ai-summary glass-panel" id="aiLoadingPanel" style="display:none; text-align:center;">
+                            <i class="fa-solid fa-circle-notch fa-spin" style="font-size:32px; color:var(--accent);"></i>
+                            <p style="margin-top:12px;">AI가 분석 중입니다...</p>
+                        </div>
+                        <div class="ai-summary glass-panel">
+                            <h3><i class="fa-solid fa-list"></i> AI 3줄 요약</h3>
+                            <ul id="aiSummaryList" style="padding-left:20px; line-height:1.6; margin-top:12px;"></ul>
+                        </div>
+                        <div class="ai-summary glass-panel">
+                            <h3><i class="fa-solid fa-question"></i> 미니 퀴즈 (3문제)</h3>
+                            <div id="aiQuizList" style="margin-top:12px; display:flex; flex-direction:column; gap:12px;"></div>
+                        </div>
+                        <div class="saved-notes glass-panel">
+                            <h3>저장된 노트</h3>
+                            <ul id="savedNotesList"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 6. Flashcards (NEW) -->
+            <section id="flashcards" class="page-section">
+                <header class="section-header">
+                    <h1>나만의 단어장 / 코드 스니펫</h1>
+                    <p>기억하고 싶은 내용을 플래시 카드로 복습하세요</p>
+                </header>
+                <div class="flashcard-controls glass-panel" style="display:flex; gap:12px; margin-bottom: 24px;">
+                    <input type="text" id="fcFront" placeholder="앞면 (단어 / 제목)">
+                    <textarea id="fcBack" placeholder="뒷면 (뜻 / 코드)" style="height:40px; min-height:40px; flex:2; resize:none;"></textarea>
+                    <button id="addCardBtn" class="primary-btn">카드 추가</button>
+                    <button id="toggleAllCardsBtn" style="background:var(--accent-purple); border:none; color:white; padding:10px 16px; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-arrows-rotate"></i> 전체 뒤집기</button>
+                </div>
+                <div class="flashcard-grid" id="flashcardGrid">
+                    <!-- Cards injected via JS -->
+                </div>
+            </section>
+            
+            <!-- 7. Milestones (NEW) -->
+            <section id="milestones" class="page-section">
+                <header class="section-header">
+                    <h1>목표 관리 (Roadmap)</h1>
+                    <p>장기적인 큰 목표를 세우고 단계를 밟아가세요</p>
+                </header>
+                <div class="glass-panel" style="padding:24px; margin-bottom:24px;">
+                    <div style="display:flex; gap:12px;">
+                        <input type="text" id="msGoalTitle" placeholder="큰 목표 (예: 정보처리기사 합격)" style="flex:1; font-size:18px; font-weight:bold;">
+                        <input type="date" id="msGoalDate">
+                        <button id="addMilestoneGoalBtn" class="primary-btn">목표 생성</button>
+                    </div>
+                </div>
+                <div id="milestonesList" style="display:flex; flex-direction:column; gap:24px;">
+                    <!-- Goals injected via JS -->
+                </div>
+            </section>
+
+            <!-- 8. Mini Tools -->
+            <section id="tools" class="page-section">
+                <header class="section-header">
+                    <h1>미니 도구</h1>
+                    <p>유용한 유틸리티 모음</p>
+                </header>
+                <div class="tools-grid">
+                    <!-- Text Counter -->
+                    <div class="tool-card glass-panel">
+                        <h3><i class="fa-solid fa-keyboard"></i> 글자 수 세기</h3>
+                        <textarea id="textCounterInput" placeholder="텍스트를 입력하세요"></textarea>
+                        <div class="tool-result">
+                            <span>공백 포함: <strong id="charCount">0</strong></span>
+                            <span>공백 제외: <strong id="charCountNoSpace">0</strong></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Calculator (NEW) -->
+                    <div class="tool-card glass-panel">
+                        <h3><i class="fa-solid fa-calculator"></i> 계산기</h3>
+                        <input type="text" id="calcInput" placeholder="수식 입력 (예: 12000 * 3)" style="font-size:18px; text-align:right;">
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px;">
+                            <button class="calc-btn">7</button><button class="calc-btn">8</button><button class="calc-btn">9</button><button class="calc-btn">/</button>
+                            <button class="calc-btn">4</button><button class="calc-btn">5</button><button class="calc-btn">6</button><button class="calc-btn">*</button>
+                            <button class="calc-btn">1</button><button class="calc-btn">2</button><button class="calc-btn">3</button><button class="calc-btn">-</button>
+                            <button class="calc-btn">0</button><button class="calc-btn">.</button><button class="calc-btn" id="calcClear">C</button><button class="calc-btn">+</button>
+                        </div>
+                        <button id="calcEval" class="primary-btn" style="width:100%; margin-top:8px;">= 계산</button>
+                        <div id="calcResult" class="tool-result-large" style="margin-top:12px; font-size:32px;">0</div>
+                    </div>
+
+                    <!-- Number Generator -->
+                    <div class="tool-card glass-panel">
+                        <h3><i class="fa-solid fa-dice"></i> 랜덤 숫자 뽑기</h3>
+                        <div class="num-gen-inputs">
+                            <input type="number" id="numGenMin" value="1" placeholder="최소">
+                            <span>~</span>
+                            <input type="number" id="numGenMax" value="100" placeholder="최대">
+                        </div>
+                        <button id="genNumberBtn" class="primary-btn">뽑기!</button>
+                        <div id="numGenResult" class="tool-result-large slot-machine">?</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. Community -->
+            <section id="community" class="page-section">
+                <header class="section-header">
+                    <h1>커뮤니티 게시판</h1>
+                    <p>자유롭게 글을 남기고 소통하세요</p>
+                </header>
+                <div class="community-layout">
+                    <div class="community-controls glass-panel">
+                        <input type="text" id="searchPostInput" placeholder="게시물 검색...">
+                        <!-- Categories (NEW) -->
+                        <div class="tag-filters" id="commTags" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                            <span class="comm-tag active" data-tag="all">전체</span>
+                            <span class="comm-tag" data-tag="질문">#질문</span>
+                            <span class="comm-tag" data-tag="꿀팁">#꿀팁</span>
+                            <span class="comm-tag" data-tag="오운완">#오운완</span>
+                            <span class="comm-tag" data-tag="잡담">#잡담</span>
+                        </div>
+                        <hr>
+                        <h4>새 글 쓰기</h4>
+                        <select id="newPostTag" style="margin-bottom:8px;">
+                            <option value="질문">#질문</option>
+                            <option value="꿀팁">#꿀팁</option>
+                            <option value="오운완">#오운완</option>
+                            <option value="잡담" selected>#잡담</option>
+                        </select>
+                        <input type="text" id="newPostTitle" placeholder="제목">
+                        <textarea id="newPostContent" placeholder="내용"></textarea>
+                        <button id="submitPostBtn" class="primary-btn">작성 완료</button>
+                    </div>
+                    <div class="community-feed" id="communityFeed">
+                        <!-- Posts go here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Translator Section -->
+            <section id="translator" class="page-section">
+                <header class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h1>AI 번역기</h1>
+                        <p>Gemini AI를 활용해 자연스러운 문맥 번역을 제공합니다.</p>
+                    </div>
+                    <div class="ai-key-input" style="display:flex; align-items:center; gap:8px;">
+                        <input type="password" class="gemini-key-input" placeholder="Gemini API Key (선택)" style="width: 250px;">
+                        <button class="primary-btn save-api-key-btn">키 저장</button>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--text-muted); font-size:13px; text-decoration:none; margin-left:8px; transition:color 0.2s;" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'"><i class="fa-solid fa-key"></i> 키 발급 안내</a>
+                    </div>
+                </header>
+                <div class="translator-layout glass-panel" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="font-weight:bold; color:var(--text-muted);">원본 (한국어 권장)</div>
+                        <textarea id="transSource" placeholder="번역할 텍스트를 입력하세요..." style="height: 300px; resize: vertical;"></textarea>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:bold; color:var(--text-muted);">번역 결과 (영어)</span>
+                            <button id="transBtn" class="primary-btn" style="padding: 4px 12px;"><i class="fa-solid fa-language"></i> 번역하기</button>
+                        </div>
+                        <textarea id="transResult" placeholder="번역 결과가 여기에 나타납니다." readonly style="height: 300px; resize: vertical; background: rgba(0,0,0,0.4);"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Image Studio Section -->
+            <section id="imagestudio" class="page-section">
+                <header class="section-header">
+                    <h1>이미지 스튜디오</h1>
+                    <p>로컬에서 사진 해상도를 조절하고 AI 보정 필터를 적용합니다.</p>
+                </header>
+                <div class="img-studio-layout" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+                    <div class="glass-panel" style="padding: 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:400px; background:rgba(0,0,0,0.2);">
+                        <canvas id="imgCanvas" style="max-width:100%; max-height:500px; display:none; border: 1px dashed var(--glass-border);"></canvas>
+                        <div id="imgUploadPrompt" style="text-align:center; color:var(--text-muted);">
+                            <i class="fa-solid fa-image" style="font-size:48px; margin-bottom:16px;"></i><br>
+                            여기를 클릭하여 이미지를 업로드하세요.
+                        </div>
+                        <input type="file" id="imgUploadInput" accept="image/*" style="display:none;">
+                    </div>
+                    <div class="glass-panel" style="padding: 24px; display:flex; flex-direction:column; gap:16px;">
+                        <h3>편집 도구</h3>
+                        <button id="btnImgUpload" class="primary-btn">새 이미지 불러오기</button>
+                        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:8px 0;">
+                        <div>
+                            <label style="font-size:12px; color:var(--text-muted);">해상도 (가로 x 세로)</label>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <input type="number" id="imgWidth" placeholder="W" style="width:100%;">
+                                <input type="number" id="imgHeight" placeholder="H" style="width:100%;">
+                            </div>
+                            <button id="btnImgResize" style="width:100%; margin-top:8px;">해상도 적용</button>
+                        </div>
+                        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:8px 0;">
+                        <button id="btnImgAICorrect" class="primary-btn" style="background:var(--accent-purple);"><i class="fa-solid fa-wand-magic-sparkles"></i> AI 자동 보정</button>
+                        <button id="btnImgCrop" style="background:var(--accent-green); border:none; color:white;"><i class="fa-solid fa-crop"></i> 1:1 정방형 자르기</button>
+                        <button id="btnImgDownload" style="background:var(--accent); border:none; color:white;"><i class="fa-solid fa-download"></i> 다운로드</button>
+                    </div>
+                    <!-- Image History Strip -->
+                    <div class="img-studio-history glass-panel" style="grid-column: 1 / -1; padding: 16px;">
+                        <h3 style="margin-bottom: 12px; font-size: 14px; color:var(--text-muted);">작업 히스토리 (최대 8장)</h3>
+                        <div id="imgHistoryStrip" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;">
+                            <div style="font-size:12px; color:rgba(255,255,255,0.3);">아직 저장된 이미지가 없습니다.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 10. Updates & Feedback (NEW) -->
+            <section id="updates" class="page-section">
+                <header class="section-header">
+                    <h1>공지 및 패치노트</h1>
+                    <p>Zenith 대시보드의 업데이트 내역과 여러분의 의견을 듣는 공간입니다.</p>
+                </header>
+                <div class="updates-layout" style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">
+                    <div class="timeline glass-panel" style="padding:24px;">
+                        <h3>업데이트 히스토리</h3>
+                        <div style="border-left: 2px solid var(--accent); padding-left:16px; margin-top:24px; display:flex; flex-direction:column; gap:24px;">
+                            <div>
+                                <strong style="color:var(--accent);">2026. 05. 25</strong>
+                                <h4 style="margin:4px 0;">Zenith V2 대규모 업데이트! 🎉</h4>
+                                <p style="color:var(--text-muted); font-size:14px;">- '진짜 인공지능' AI 스마트 노트 지원 (요약 및 퀴즈 출제)<br>- 지출 달력, 플래시 카드, 목표 관리(Milestone) 탭 신설<br>- 대시보드 편집 모드 도입 및 계산기 추가<br>- 타이머 탭 이동 시 자동 일시정지 기능 적용</p>
+                            </div>
+                            <div>
+                                <strong style="color:var(--accent);">2026. 05. 20</strong>
+                                <h4 style="margin:4px 0;">Zenith V1 정식 출시</h4>
+                                <p style="color:var(--text-muted); font-size:14px;">프론트엔드 전용 고품질 학생 대시보드가 성공적으로 배포되었습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="feedback-form glass-panel" style="padding:24px; height:fit-content;">
+                        <h3><i class="fa-solid fa-envelope"></i> 의견 및 버그 제보</h3>
+                        <p style="font-size:12px; color:var(--text-muted); margin: 8px 0 16px;">(현재 서버가 없어 로컬에 저장되지만, 의견을 보내주시는 느낌을 낼 수 있습니다)</p>
+                        <textarea id="feedbackText" placeholder="여기에 건의사항이나 버그를 적어주세요..." style="width:100%; height:120px; resize:none; margin-bottom:12px;"></textarea>
+                        <button id="submitFeedbackBtn" class="primary-btn" style="width:100%;">보내기</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modal for Calendar Tasks -->
+    <div id="taskModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content glass-panel">
+            <h3 id="modalDateTitle" style="margin-bottom:16px;">일정</h3>
+            <ul id="modalTaskList" class="todo-list"></ul>
+            <button id="closeModalBtn" class="primary-btn" style="margin-top:24px; width:100%;">닫기</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
